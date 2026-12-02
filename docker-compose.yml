@@ -1,0 +1,51 @@
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dev
+
+    container_name: nexventa-dev
+
+    environment:
+      DISPLAY: ${DISPLAY}
+      XAUTHORITY: /tmp/.Xauthority
+
+    volumes:
+      - .:/workspace
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/tmp/.Xauthority:ro
+      - nuget-cache:/root/.nuget/packages
+
+    network_mode: host
+
+    stdin_open: true
+    tty: true
+
+  db:
+    image: postgres:17
+
+    container_name: nexventa-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: nexventa_db
+      POSTGRES_USER: nexventa_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexventa_user -d nexventa_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  nuget-cache:

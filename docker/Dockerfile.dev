@@ -1,0 +1,25 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+
+WORKDIR /workspace
+
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    unzip \
+    libfontconfig1 \
+    libfreetype6 \
+    libx11-6 \
+    libice6 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    libxtst6 \
+    libxi6 \
+    libglib2.0-0 \
+    libxrandr2 \
+    libxcursor1 \
+    libxinerama1 \
+    libxfixes3 \
+    && rm -rf /var/lib/apt/lists/*
+
+CMD ["sleep", "infinity"]
